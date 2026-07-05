@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  /* SEMBUNYIKAN SEMUA ELEMEN GOOGLE SITES */
+  header, 
+  .sites-header, 
+  .navbar, 
+  [role="banner"],
+  .sites-embed-site-header,
+  .site-header-container,
+  .sites-top-navigation,
+  .sites-sub-navigation,
+  .sites-footer,
+  .sites-announcement-bar,
+  .sites-notification-banner {
+    display: none !important;
+    height: 0 !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    position: absolute !important;
+    pointer-events: none !important;
+  }
+
+  /* SEMBUNYIKAN TOMBOL INFORMASI (i) */
+  .sites-embed-info-button,
+  .sites-info-button,
+  .info-button,
+  .embed-info,
+  .embed-info-button,
+  .sites-embed-info,
+  .sites-embed-toolbar-info,
+  [class*="info-button"],
+  [class*="embed-info"],
+  [class*="information-button"],
+  [id*="info-button"],
+  [id*="embed-info"],
+  [role="button"][aria-label*="Info"],
+  [role="button"][aria-label*="information"],
+  [title*="Info"],
+  [title*="Information"],
+  .sites-embed-toolbar-button-info,
+  .sites-toolbar-info {
+    display: none !important !important;
+    visibility: hidden !important !important;
+    opacity: 0 !important !important;
+    position: absolute !important !important;
+    height: 0 !important !important;
+    width: 0 !important !important;
+    pointer-events: none !important !important;
+    z-index: -9999 !important !important;
+    transform: scale(0) !important !important;
+  }
+
+  /* SEMBUNYIKAN TOMBOL PEMBERITAHUAN KIRI BAWAH */
+  [data-notification],
+  .sites-notification,
+  .notification-banner,
+  .sites-embedded-notification,
+  .snackbar-container,
+  .sites-snackbar,
+  .notification-container,
+  [role="alert"],
+  .toast-container,
+  .sites-toast,
+  .bottom-left-notification,
+  .sites-bottom-left-notification {
+    display: none !important !important;
+    visibility: hidden !important !important;
+    opacity: 0 !important !important;
+    position: fixed !important !important;
+    bottom: -9999px !important !important;
+    left: -9999px !important !important;
+    pointer-events: none !important !important;
+    z-index: -9999 !important !important;
+  }
+
+  /* HILANGKAN SPINNER DEFAULT */
+  .sites-loading-spinner,
+  .loading-spinner,
+  .spinner-container,
+  .sites-loading,
+  .sites-loader,
+  .loading-indicator,
+  [class*="spinner"],
+  [class*="loader"],
+  [class*="loading"] {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    width: 0 !important;
+    position: absolute !important;
+  }
+
+  /* PREVENT SCROLLING */
+  * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  ::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* ============================================
+     ANIMASI LOADING DENGAN TROLI
+     ============================================ */
+  
+  /* OVERLAY LOADING */
+  #loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    z-index: 9999999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 1s ease, visibility 1s ease;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  #loading-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* CONTAINER TROLI */
+  .trolley-container {
+    position: relative;
+    width: 300px;
+    height: 200px;
+    margin-bottom: 40px;
+  }
+
+  /* JALAN / LINTASAN */
+  .road {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, 
+      rgba(255,255,255,0.1) 0%, 
+      rgba(255,255,255,0.3) 50%, 
+      rgba(255,255,255,0.1) 100%);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .road::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+      transparent 0%, 
+      rgba(255,255,255,0.5) 50%, 
+      transparent 100%);
+    animation: roadLight 2s linear infinite;
+  }
+
+  @keyframes roadLight {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* TROLI */
+  .trolley {
+    position: absolute;
+    bottom: 4px;
+    left: -80px;
+    animation: trolleyMove 4s ease-in-out infinite;
+  }
+
+  @keyframes trolleyMove {
+    0% { transform: translateX(0) scaleX(1); }
+    45% { transform: translateX(340px) scaleX(1); }
+    50% { transform: translateX(360px) scaleX(-1); }
+    95% { transform: translateX(20px) scaleX(-1); }
+    100% { transform: translateX(0) scaleX(1); }
+  }
+
+  /* BADAN TROLI */
+  .trolley-body {
+    position: relative;
+    width: 70px;
+    height: 50px;
+    background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%);
+    border-radius: 8px 8px 4px 4px;
+    box-shadow: 
+      0 4px 15px rgba(231, 76, 60, 0.4),
+      inset 0 -3px 0 rgba(0,0,0,0.2),
+      inset 0 3px 0 rgba(255,255,255,0.2);
+    transform-origin: bottom center;
+  }
+
+  /* GARIS-GARIS PADA TROLI (EFEK KERANJANG) */
+  .trolley-body::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    background: 
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 4px,
+        rgba(255,255,255,0.15) 4px,
+        rgba(255,255,255,0.15) 5px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 4px,
+        rgba(255,255,255,0.15) 4px,
+        rgba(255,255,255,0.15) 5px
+      );
+    border-radius: 4px;
+  }
+
+  /* PEGANGAN TROLI */
+  .trolley-handle {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 25px;
+    border: 3px solid #95a5a6;
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    background: transparent;
+  }
+
+  .trolley-handle::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 6px;
+    background: #7f8c8d;
+    border-radius: 3px 3px 0 0;
+  }
+
+  /* RODA TROLI */
+  .wheel {
+    position: absolute;
+    bottom: -10px;
+    width: 16px;
+    height: 16px;
+    background: radial-gradient(circle at 40% 35%, #2c3e50, #1a1a2e);
+    border-radius: 50%;
+    border: 2px solid #34495e;
+    box-shadow: 
+      inset 0 -3px 0 rgba(0,0,0,0.3),
+      0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  .wheel::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 4px;
+    height: 4px;
+    background: #5d6d7e;
+    border-radius: 50%;
+  }
+
+  .wheel-left {
+    left: 6px;
+  }
+
+  .wheel-right {
+    right: 6px;
+  }
+
+  /* RODA BERPUTAR SAAT BERJALAN */
+  .trolley .wheel {
+    animation: wheelSpin 0.8s linear infinite;
+  }
+
+  @keyframes wheelSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* RODA BERPUTAR BERBEDA SAAT TROLI BERBALIK */
+  .trolley .wheel-left {
+    animation: wheelSpin 0.8s linear infinite;
+  }
+  
+  .trolley .wheel-right {
+    animation: wheelSpin 0.8s linear infinite reverse;
+  }
+
+  /* EFEK GEMBUNG / BOUNCE SAAT BERJALAN */
+  .trolley-body {
+    animation: bounce 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes bounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-3px); }
+  }
+
+  /* TEKS LOADING */
+  .loading-text {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-top: 20px;
+    animation: pulseText 2s ease-in-out infinite;
+  }
+
+  @keyframes pulseText {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.02); }
+  }
+
+  /* DOTS ANIMASI */
+  .loading-dots {
+    display: inline-flex;
+    gap: 8px;
+    margin-left: 10px;
+  }
+
+  .loading-dots span {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #3498db;
+    border-radius: 50%;
+    animation: dotBounce 1.4s ease-in-out infinite;
+  }
+
+  .loading-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .loading-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.4); opacity: 0.3; }
+    40% { transform: scale(1.2); opacity: 1; }
+  }
+
+  /* EFEK PARTIKEL BINTANG */
+  .stars {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--duration) ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* SUBTEXT */
+  .sub-text {
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    font-weight: 300;
+  }
+
+  /* IFRAME - TERSEMBUNYI SAMPAI LOADING SELESAI */
+  iframe {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    border: none !important;
+    z-index: 999998 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: opacity 1s ease, visibility 1s ease;
+    background: #ffffff !important;
+  }
+
+  iframe.loaded {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  /* ATUR BODY */
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #0f3460 !important;
+    height: 100vh !important;
+    width: 100vw !important;
+  }
+
+  html {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    height: 100% !important;
+    width: 100% !important;
+    background: #0f3460 !important;
+  }
+</style>
+
+</head>
+<body>
+
+<!-- OVERLAY LOADING DENGAN TROLI -->
+<div id="loading-overlay">
+  <!-- BINTANG-BINTANG -->
+  <div class="stars" id="stars"></div>
+  
+  <!-- TROLI CONTAINER -->
+  <div class="trolley-container">
+    <div class="trolley">
+      <div class="trolley-body">
+        <div class="trolley-handle"></div>
+        <div class="wheel wheel-left"></div>
+        <div class="wheel wheel-right"></div>
+      </div>
+    </div>
+    <div class="road"></div>
+  </div>
+  
+  <!-- TEKS LOADING -->
+  <div class="loading-text">
+    Memuat Aplikasi
+    <div class="loading-dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+  
+  <div class="sub-text">✦ Troli Belanja Siap Melayani ✦</div>
+</div>
+
+<!-- IFRAME APLIKASI -->
+<iframe id="app-iframe" 
+        src="https://script.google.com/macros/s/AKfycbwCfSRRee_bN7ao57C9qF0ychdpEXlv6ti0mQS52pFNQsDD0O0_L0fPCJgGcmcd-mwYsQ/exec"
+        sandbox="allow-same-origin allow-scripts allow-popups allow-forms">
+</iframe>
+
+<script>
+  (function() {
+    // ============================================
+    // 1. BINTANG-BINTANG DI LATAR BELAKANG
+    // ============================================
+    function createStars() {
+      const container = document.getElementById('stars');
+      const count = 80;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.setProperty('--duration', (2 + Math.random() * 3) + 's');
+        star.style.animationDelay = (Math.random() * 3) + 's';
+        star.style.width = (1 + Math.random() * 3) + 'px';
+        star.style.height = star.style.width;
+        container.appendChild(star);
+      }
+    }
+    createStars();
+
+    // ============================================
+    // 2. HILANGKAN ELEMEN GOOGLE SITES
+    // ============================================
+    function removeGoogleElements() {
+      const selectors = [
+        'header', '.sites-header', '.navbar', '[role="banner"]',
+        '.sites-embed-site-header', '.site-header-container',
+        '.sites-top-navigation', '.sites-sub-navigation',
+        '.sites-footer', '.sites-announcement-bar',
+        '.sites-notification-banner',
+        '.sites-embed-info-button', '.sites-info-button',
+        '.info-button', '.embed-info', '.embed-info-button',
+        '.sites-embed-info', '.sites-embed-toolbar-info',
+        '[class*="info-button"]', '[id*="info-button"]',
+        '[class*="notification"]', '[id*="notification"]',
+        '[class*="spinner"]', '[id*="spinner"]',
+        '[class*="loader"]', '[id*="loader"]'
+      ];
+
+      selectors.forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => {
+          if (el.id !== 'loading-overlay' && el.id !== 'app-iframe') {
+            el.style.cssText = `
+              display: none !important;
+              visibility: hidden !important;
+              opacity: 0 !important;
+              height: 0 !important;
+              width: 0 !important;
+              position: absolute !important;
+              pointer-events: none !important;
+              z-index: -9999 !important;
+            `;
+          }
+        });
+      });
+    }
+
+    removeGoogleElements();
+
+    // ============================================
+    // 3. CEK LOADING IFRAME & SEMBUNYIKAN OVERLAY
+    // ============================================
+    const iframe = document.getElementById('app-iframe');
+    const overlay = document.getElementById('loading-overlay');
+
+    // Fungsi untuk menandai jikarame sudah loaded
+    function iframeLoaded() {
+      iframe.classList.add('loaded');
+      
+      // Sembunyikan overlay dengan animasi
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 300);
+      
+      // Hapus overlay dari DOM setelah animasi selesai
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 1500);
+      
+      console.log('✅ Aplikasi berhasil dimuat!');
+      console.log('✅ Troli berjalan dengan artistik');
+    }
+
+    // Cek jika iframe sudah load
+    iframe.onload = function() {
+      iframeLoaded();
+    };
+
+    // Fallback: jika iframe tidak trigger onload
+    setTimeout(() => {
+      // Cek apakah iframe sudah memiliki konten
+      try {
+        if (iframe.contentWindow && iframe.contentWindow.document) {
+          iframeLoaded();
+        }
+      } catch(e) {
+        // Cross-origin: tidak bisa akses, tapi kita asumsikan sudah load
+        // setelah 4 detik
+        if (!iframe.classList.contains('loaded')) {
+          iframeLoaded();
+        }
+      }
+    }, 4000);
+
+    // Fallback maksimal 6 detik
+    setTimeout(() => {
+      if (!iframe.classList.contains('loaded')) {
+        iframeLoaded();
+      }
+    }, 6000);
+
+    // ============================================
+    // 4. MUTATION OBSERVER UNTUK ELEMEN BARU
+    // ============================================
+    const observer = new MutationObserver(() => {
+      removeGoogleElements();
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'id', 'style']
+    });
+
+    setTimeout(() => {
+      observer.disconnect();
+    }, 10000);
+
+    // ============================================
+    // 5. TAMBAHKAN CSS UNTUK PASTIKAN
+    // ============================================
+    const style = document.createElement('style');
+    style.textContent = `
+      *[class*="info"]:not(iframe):not(body):not(html):not(#loading-overlay) {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        height: 0 !important;
+        width: 0 !important;
+        position: absolute !important;
+        pointer-events: none !important;
+        z-index: -9999 !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    console.log('✅ Animasi troli berjalan aktif!');
+    console.log('✅ Semua elemen Google Sites dihilangkan!');
+  })();
+</script>
+
+</body>
+</html>
